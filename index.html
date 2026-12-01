@@ -1504,7 +1504,9 @@
       showToast(`${nomesTipo[tipo]} registrada às ${horaAgora} — ${emp.name}`);
     };
 
-    // Cálculo de Horas: em jornadas de até 6h (<= 360 min), intervalos não são descontados
+    // Cálculo de Horas:
+    // - Até 6h previstas (<= 360 min): abona até 15 min de intervalo; o que passar de 15 min é descontado.
+    // - Acima de 6h previstas (> 360 min): desconta todo o intervalo registrado.
     function calculateDayMetrics(emp, dateStr, rec) {
       if (emp.admission && dateStr < emp.admission) {
         return { type: "pre_hire", label: "Antes da contratação", workedMins: 0, expectedMins: 0, balanceMins: 0 };
@@ -1566,14 +1568,20 @@
       const hasLunchIn = isValidHHMM(rec?.voltaAlmoco);
 
       if (expectedMins <= 360) {
-        // Jornada de até 6 horas: intervalo intrajornada é computado como trabalho (não descontado)
+        // Jornada de até 6 horas: intervalo de até 15 min conta como trabalho; excedente é descontado
         if (hasIn && hasOut) {
-          workedMins = Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.entrada));
+          const grossMins = Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.entrada));
+          let breakMins = 0;
+          if (hasLunchOut && hasLunchIn) {
+            breakMins = Math.max(0, timeToMinutes(rec.voltaAlmoco) - timeToMinutes(rec.saidaAlmoco));
+          }
+          const excessBreak = Math.max(0, breakMins - 15);
+          workedMins = Math.max(0, grossMins - excessBreak);
         } else if (hasIn && hasLunchOut) {
           workedMins = Math.max(0, timeToMinutes(rec.saidaAlmoco) - timeToMinutes(rec.entrada));
         }
       } else {
-        // Jornada acima de 6 horas: desconta intervalo quando registrado
+        // Jornada acima de 6 horas: desconta todo o intervalo registrado
         if (hasIn && hasLunchOut) {
           workedMins += Math.max(0, timeToMinutes(rec.saidaAlmoco) - timeToMinutes(rec.entrada));
         }
