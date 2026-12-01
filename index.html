@@ -1504,6 +1504,7 @@
       showToast(`${nomesTipo[tipo]} registrada às ${horaAgora} — ${emp.name}`);
     };
 
+    // Cálculo de Horas: em jornadas de até 6h (<= 360 min), intervalos não são descontados
     function calculateDayMetrics(emp, dateStr, rec) {
       if (emp.admission && dateStr < emp.admission) {
         return { type: "pre_hire", label: "Antes da contratação", workedMins: 0, expectedMins: 0, balanceMins: 0 };
@@ -1559,13 +1560,28 @@
       }
 
       let workedMins = 0;
-      if (isValidHHMM(rec?.entrada) && isValidHHMM(rec?.saidaAlmoco)) {
-        workedMins += Math.max(0, timeToMinutes(rec.saidaAlmoco) - timeToMinutes(rec.entrada));
-      }
-      if (isValidHHMM(rec?.voltaAlmoco) && isValidHHMM(rec?.saida)) {
-        workedMins += Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.voltaAlmoco));
-      } else if (isValidHHMM(rec?.entrada) && isValidHHMM(rec?.saida) && !isValidHHMM(rec?.saidaAlmoco) && !isValidHHMM(rec?.voltaAlmoco)) {
-        workedMins += Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.entrada));
+      const hasIn = isValidHHMM(rec?.entrada);
+      const hasOut = isValidHHMM(rec?.saida);
+      const hasLunchOut = isValidHHMM(rec?.saidaAlmoco);
+      const hasLunchIn = isValidHHMM(rec?.voltaAlmoco);
+
+      if (expectedMins <= 360) {
+        // Jornada de até 6 horas: intervalo intrajornada é computado como trabalho (não descontado)
+        if (hasIn && hasOut) {
+          workedMins = Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.entrada));
+        } else if (hasIn && hasLunchOut) {
+          workedMins = Math.max(0, timeToMinutes(rec.saidaAlmoco) - timeToMinutes(rec.entrada));
+        }
+      } else {
+        // Jornada acima de 6 horas: desconta intervalo quando registrado
+        if (hasIn && hasLunchOut) {
+          workedMins += Math.max(0, timeToMinutes(rec.saidaAlmoco) - timeToMinutes(rec.entrada));
+        }
+        if (hasLunchIn && hasOut) {
+          workedMins += Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.voltaAlmoco));
+        } else if (hasIn && hasOut && !hasLunchOut && !hasLunchIn) {
+          workedMins += Math.max(0, timeToMinutes(rec.saida) - timeToMinutes(rec.entrada));
+        }
       }
 
       const timesText = [rec?.entrada, rec?.saidaAlmoco, rec?.voltaAlmoco, rec?.saida]
@@ -2243,7 +2259,6 @@
       showToast("Feriado removido.");
     };
 
-    // Constrói o HTML de 1 relatório no mesmo formato do relatório mensal individual
     function buildSingleEmployeeReportHTML(emp, monthStr, addPageBreak = false, collectCsvRows = false) {
       const [year, month] = monthStr.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -2350,7 +2365,6 @@
       `;
     }
 
-    // Relatório Mensal de 1 Funcionária
     window.abrirRelatorioMensal = function() {
       const emp = employees.find(e => e.id === selectedGestorEmpId);
       const monthStr = document.getElementById("filterMonth").value;
@@ -2362,7 +2376,6 @@
       document.getElementById("modalMonthlyReport").classList.add("open");
     };
 
-    // Relatório de Todos os Funcionários (1 por página)
     window.abrirRelatorioTodosPDF = function() {
       if (!isAdminUnlocked) {
         showToast("Acesso restrito ao administrador.");
