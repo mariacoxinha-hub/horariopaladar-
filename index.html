@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ponto Paladar" />
   <title>Controle de Ponto - Gestão de Horas</title>
@@ -349,6 +350,7 @@
     /* Formulários */
     .form-group { margin-bottom: 12px; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
 
     label {
       display: block;
@@ -585,6 +587,19 @@
       justify-content: space-between;
     }
 
+    .schedule-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f9f9fb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
     .hidden { display: none !important; }
 
     .toast {
@@ -603,9 +618,10 @@
       display: none;
     }
 
-    /* Layout do relatório individual / PDF (1 funcionário por página) */
+    /* Layout do relatório individual / PDF (1 folha por página) */
     .single-report-page {
       background: #fff;
+      margin-bottom: 24px;
     }
 
     .single-report-page.page-break {
@@ -646,6 +662,7 @@
         display: none !important;
       }
       .single-report-page {
+        margin-bottom: 0 !important;
         font-size: 9.5px !important;
         line-height: 1.22 !important;
       }
@@ -703,7 +720,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- ABA 1: CARTÃO DE PONTO (LISTA À VISTA + JANELINHA AO CLICAR) -->
+  <!-- ABA 1: CARTÃO DE PONTO -->
   <main id="tabPonto" class="container">
     <div class="clock-box">
       <div id="liveTime" class="clock-time">00:00:00</div>
@@ -885,7 +902,7 @@
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
-            <button type="button" class="btn btn-success" style="flex:1;" onclick="abrirRelatorioTodosPDF()">📑 PDF de Todos (1 por pág.)</button>
+            <button type="button" class="btn btn-success" style="flex:1;" onclick="abrirRelatorioTodosPDF()">📑 PDF de Todos (1 folha por pág.)</button>
           </div>
         </div>
 
@@ -895,7 +912,7 @@
               <span id="gestorSelectedEmpName">Espelho da Funcionária</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" style="flex:1;" onclick="abrirRelatorioMensal()">📄 Gerar Relatório do Mês</button>
+              <button type="button" class="btn btn-primary" style="flex:1;" onclick="abrirRelatorioMensal()">📄 Gerar Folha(s) do Mês</button>
               <button type="button" class="btn btn-light" onclick="openEditDayModal()">⚙️ Status / Falta / Férias</button>
             </div>
           </div>
@@ -1003,7 +1020,7 @@
     </button>
   </nav>
 
-  <!-- MODAL 1: EDITAR / LANÇAR DIA COM STATUS ESPECIAL (SOMENTE ADMIN) -->
+  <!-- MODAL 1: EDITAR / LANÇAR DIA COM STATUS ESPECIAL -->
   <div id="modalEditDay" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1109,36 +1126,20 @@
         </div>
       </div>
 
-      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:8px 0 6px;">Carga Antiga (até 13/12/2026)</div>
+      <div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 6px;">Carga Horária Inicial / Padrão</div>
       <div class="form-row">
         <div class="form-group">
-          <label>Carga Diária Antiga (Seg a Sex) *</label>
+          <label>Seg a Sex *</label>
           <input type="text" class="clock-field" id="empLoadWeek" value="08:00" placeholder="08:00" maxlength="5" inputmode="numeric" />
         </div>
         <div class="form-group">
-          <label>Carga Diária Antiga (Sábado) *</label>
+          <label>Sábado *</label>
           <input type="text" class="clock-field" id="empLoadSat" value="04:00" placeholder="04:00" maxlength="5" inputmode="numeric" />
         </div>
       </div>
-
-      <div style="font-size:12px;font-weight:700;color:var(--success);margin:8px 0 6px;">Nova Escala 5x2 (a partir de 14/12/2026)</div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Início Nova Carga</label>
-          <input type="date" id="empSchedule5x2Start" value="2026-12-14" />
-        </div>
-        <div class="form-group">
-          <label>Nova Carga (Seg a Sex)</label>
-          <input type="text" class="clock-field" id="empLoadWeek5x2" value="08:00" placeholder="08:00" maxlength="5" inputmode="numeric" />
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nova Carga (Sábado)</label>
-          <input type="text" class="clock-field" id="empLoadSat5x2" value="04:00" placeholder="04:00" maxlength="5" inputmode="numeric" />
-        </div>
-        <div class="form-group"></div>
-      </div>
+      <p style="font-size:11px;color:var(--muted);margin:-4px 0 12px;">
+        Para mudar a carga horária a partir de uma data específica (ex: 14/12/2026), salve e adicione na <strong>Ficha da Funcionária</strong> em <em>"Alterações de Carga Horária por Data"</em>.
+      </p>
 
       <button type="button" class="btn btn-primary btn-block" onclick="saveEmployee()">Salvar Funcionária</button>
     </div>
@@ -1159,6 +1160,32 @@
         <button type="button" class="btn btn-danger btn-sm" onclick="deleteCurrentDossierEmp()">Excluir</button>
       </div>
 
+      <!-- NOVO BLOCO: ALTERAÇÕES DE CARGA HORÁRIA POR DATA -->
+      <div class="card" style="border:1px solid var(--border);">
+        <div class="card-title">
+          <span>Alterações de Carga Horária por Data</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+          Escolha a data de início e informe qual será a carga de Seg–Sex e Sábado a partir daquele dia.
+        </p>
+        <div class="form-row-3" style="margin-bottom:8px;">
+          <div>
+            <label>A partir de</label>
+            <input type="date" id="newSchedDate" value="2026-12-14" />
+          </div>
+          <div>
+            <label>Seg a Sex</label>
+            <input type="text" class="clock-field" id="newSchedWeek" placeholder="07:00" maxlength="5" inputmode="numeric" />
+          </div>
+          <div>
+            <label>Sábado</label>
+            <input type="text" class="clock-field" id="newSchedSat" placeholder="00:00" maxlength="5" inputmode="numeric" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm btn-block" onclick="addScheduleRule()">+ Adicionar Vigência de Carga</button>
+        <div id="dossierScheduleList" style="margin-top:12px;"></div>
+      </div>
+
       <div class="card" style="border:1px solid var(--border);">
         <div class="card-title">Adicionar Observação na Ficha</div>
         <div class="form-group">
@@ -1177,7 +1204,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: RELATÓRIO MENSAL COMPLETO (INDIVIDUAL OU TODOS 1 POR PÁGINA) -->
+  <!-- MODAL 4: RELATÓRIO MENSAL COMPLETO -->
   <div id="modalMonthlyReport" class="modal-backdrop">
     <div class="modal-sheet" style="max-width:820px;">
       <div class="modal-header no-print">
@@ -1335,7 +1362,7 @@
       if (e.key === "Tab" && e.target.classList.contains("clock-field")) {
         normalizeClockOnBlur(e.target);
         const focusables = Array.from(document.querySelectorAll(
-          "#tabGestor input:not([type='hidden']):not(.hidden), #tabGestor select:not(.hidden), #modalEditDay input:not([type='hidden']):not(.hidden), #modalEditDay select:not(.hidden), #modalEmpForm input:not([type='hidden']):not(.hidden)"
+          "#tabGestor input:not([type='hidden']):not(.hidden), #tabGestor select:not(.hidden), #modalEditDay input:not([type='hidden']):not(.hidden), #modalEditDay select:not(.hidden), #modalEmpForm input:not([type='hidden']):not(.hidden), #modalEmpDossier input:not([type='hidden']):not(.hidden)"
         )).filter(el => el.offsetParent !== null);
 
         const idx = focusables.indexOf(e.target);
@@ -1423,6 +1450,48 @@
     }
 
     initRealtimeSync();
+
+    // Retorna a carga horária (Seg–Sex e Sábado) vigente na data especificada
+    function getEffectiveScheduleForDate(emp, dateStr) {
+      const history = Array.isArray(emp.scheduleHistory)
+        ? [...emp.scheduleHistory].filter(r => r && r.startDate)
+        : [];
+
+      // Compatibilidade automática com registros antigos (loadWeek5x2 / loadSat5x2)
+      if (history.length === 0 && (emp.loadWeek5x2 || emp.loadSat5x2)) {
+        history.push({
+          startDate: emp.schedule5x2Start || "2026-12-14",
+          loadWeek: emp.loadWeek5x2 || emp.loadWeek || "08:00",
+          loadSat: emp.loadSat5x2 || emp.loadSat || "00:00"
+        });
+      }
+
+      history.sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      let active = {
+        loadWeek: emp.loadWeek || "08:00",
+        loadSat: emp.loadSat || "00:00",
+        startDate: null
+      };
+
+      for (const rule of history) {
+        if (dateStr >= rule.startDate) {
+          active = {
+            loadWeek: rule.loadWeek || active.loadWeek,
+            loadSat: rule.loadSat || "00:00",
+            startDate: rule.startDate
+          };
+        }
+      }
+      return active;
+    }
+
+    function getExpectedMinutesForDay(emp, dateStr, dayOfWeek) {
+      if (dayOfWeek === 0) return 0;
+      const sched = getEffectiveScheduleForDate(emp, dateStr);
+      if (dayOfWeek === 6) return timeToMinutes(sched.loadSat || "00:00");
+      return timeToMinutes(sched.loadWeek || "08:00");
+    }
 
     window.switchMainTab = function(tab) {
       document.getElementById("tabPonto").classList.toggle("hidden", tab !== "ponto");
@@ -1559,30 +1628,6 @@
       closeModal("modalPunch");
       showToast(`${nomesTipo[tipo]} registrada às ${horaAgora} — ${emp.name}`);
     };
-
-    function getScheduleStartForDate(emp, dateStr) {
-      if (emp.schedule5x2Start) return emp.schedule5x2Start;
-      if (dateStr.startsWith("2026-12-")) return "2026-12-14";
-      return "2026-12-14";
-    }
-
-    function getExpectedMinutesForDay(emp, dateStr, dayOfWeek) {
-      if (dayOfWeek === 0) return 0;
-      const start5x2 = getScheduleStartForDate(emp, dateStr);
-      const useNew5x2 = dateStr >= start5x2;
-
-      if (dayOfWeek === 6) {
-        const satStr = useNew5x2
-          ? (emp.loadSat5x2 || emp.loadSat || "04:00")
-          : (emp.loadSat || "04:00");
-        return timeToMinutes(satStr);
-      }
-
-      const weekStr = useNew5x2
-        ? (emp.loadWeek5x2 || emp.loadWeek || "08:00")
-        : (emp.loadWeek || "08:00");
-      return timeToMinutes(weekStr);
-    }
 
     function calculateDayMetrics(emp, dateStr, rec) {
       if (emp.admission && dateStr < emp.admission) {
@@ -1731,11 +1776,11 @@
       const b2Class = summary.p2.balance > 0 ? "pos" : (summary.p2.balance < 0 ? "neg" : "");
       return `
         <div class="split-row">
-          <span><strong>1º Trecho (01 a 13/12 — Carga Antiga):</strong> Trab. ${minutesToTime(summary.p1.worked)} | Prev. ${minutesToTime(summary.p1.expected)}</span>
+          <span><strong>Folha 1 (01 a 13/12 — Escala Antiga):</strong> Trab. ${minutesToTime(summary.p1.worked)} | Prev. ${minutesToTime(summary.p1.expected)}</span>
           <strong class="${b1Class}">Saldo: ${minutesToTime(summary.p1.balance, true)}</strong>
         </div>
         <div class="split-row">
-          <span><strong>2º Trecho (14 a 31/12 — Nova 5x2):</strong> Trab. ${minutesToTime(summary.p2.worked)} | Prev. ${minutesToTime(summary.p2.expected)}</span>
+          <span><strong>Folha 2 (14 a 31/12 — Escala Nova):</strong> Trab. ${minutesToTime(summary.p2.worked)} | Prev. ${minutesToTime(summary.p2.expected)}</span>
           <strong class="${b2Class}">Saldo: ${minutesToTime(summary.p2.balance, true)}</strong>
         </div>
       `;
@@ -1833,9 +1878,9 @@
 
       let html = "";
       for (const item of summary.days) {
-        const { day: d, dateStr, rec, info } = item;
+        const { day: d, rec, info } = item;
         if (summary.hasSplit && d === 14) {
-          html += `<tr class="period-divider"><td colspan="4">▸ A partir de 14/12 — Nova Carga 5x2</td></tr>`;
+          html += `<tr class="period-divider"><td colspan="4">▸ A partir de 14/12 — Nova Escala</td></tr>`;
         }
 
         const dt = new Date(year, month - 1, d);
@@ -1991,7 +2036,7 @@
       for (const item of summary.days) {
         const { day: d, dateStr, rec, info } = item;
         if (summary.hasSplit && d === 14) {
-          html += `<tr class="period-divider"><td colspan="9">▸ A partir de 14/12 — Nova Carga 5x2</td></tr>`;
+          html += `<tr class="period-divider"><td colspan="9">▸ A partir de 14/12 — Nova Escala</td></tr>`;
         }
 
         const dt = new Date(year, month - 1, d);
@@ -2237,9 +2282,6 @@
       document.getElementById("empLastExam").value = emp ? (emp.lastExam || "") : "";
       document.getElementById("empLoadWeek").value = emp ? (emp.loadWeek || "08:00") : "08:00";
       document.getElementById("empLoadSat").value = emp ? (emp.loadSat || "04:00") : "04:00";
-      document.getElementById("empSchedule5x2Start").value = emp ? (emp.schedule5x2Start || "2026-12-14") : "2026-12-14";
-      document.getElementById("empLoadWeek5x2").value = emp ? (emp.loadWeek5x2 || emp.loadWeek || "08:00") : "08:00";
-      document.getElementById("empLoadSat5x2").value = emp ? (emp.loadSat5x2 || emp.loadSat || "04:00") : "04:00";
       document.getElementById("modalEmpForm").classList.add("open");
     };
 
@@ -2260,18 +2302,11 @@
 
       const loadWeekEl = document.getElementById("empLoadWeek");
       const loadSatEl = document.getElementById("empLoadSat");
-      const loadWeek5x2El = document.getElementById("empLoadWeek5x2");
-      const loadSat5x2El = document.getElementById("empLoadSat5x2");
       normalizeClockOnBlur(loadWeekEl);
       normalizeClockOnBlur(loadSatEl);
-      normalizeClockOnBlur(loadWeek5x2El);
-      normalizeClockOnBlur(loadSat5x2El);
 
       const loadWeek = loadWeekEl.value || "08:00";
       const loadSat = loadSatEl.value || "00:00";
-      const schedule5x2Start = document.getElementById("empSchedule5x2Start").value || "2026-12-14";
-      const loadWeek5x2 = loadWeek5x2El.value || loadWeek;
-      const loadSat5x2 = loadSat5x2El.value || loadSat;
 
       if (!name || !role) {
         showToast("Preencha pelo menos nome completo e função.");
@@ -2287,9 +2322,7 @@
         lastExam,
         loadWeek,
         loadSat,
-        schedule5x2Start,
-        loadWeek5x2,
-        loadSat5x2,
+        scheduleHistory: existing?.scheduleHistory || [],
         observations: existing?.observations || []
       };
 
@@ -2310,7 +2343,6 @@
 
       document.getElementById("dossierName").textContent = emp.name;
       const examInfo = checkExamStatus(emp.lastExam);
-      const start5x2 = emp.schedule5x2Start || "2026-12-14";
 
       document.getElementById("dossierDetails").innerHTML = `
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
@@ -2318,10 +2350,28 @@
           <div><strong>Celular:</strong><br>${emp.phone || "-"}</div>
           <div><strong>Admissão:</strong><br>${emp.admission ? formatDateBR(emp.admission) : "Funcionária antiga"}</div>
           <div><strong>Último Exame Periódico:</strong><br>${formatDateBR(emp.lastExam)} <span class="exam-badge ${examInfo.ok ? "exam-ok" : "exam-warn"}">${examInfo.label}</span></div>
-          <div><strong>Carga Antiga (até 13/12):</strong><br>Seg–Sex: ${emp.loadWeek || "08:00"} | Sáb: ${emp.loadSat || "00:00"}</div>
-          <div><strong>Nova 5x2 (desde ${formatDateBR(start5x2)}):</strong><br>Seg–Sex: ${emp.loadWeek5x2 || emp.loadWeek || "08:00"} | Sáb: ${emp.loadSat5x2 || emp.loadSat || "00:00"}</div>
+          <div style="grid-column:span 2;"><strong>Carga Inicial / Padrão:</strong> Seg–Sex: ${emp.loadWeek || "08:00"} &nbsp;|&nbsp; Sábado: ${emp.loadSat || "00:00"}</div>
         </div>
       `;
+
+      // Lista de vigências de carga horária
+      const history = Array.isArray(emp.scheduleHistory)
+        ? [...emp.scheduleHistory].sort((a, b) => a.startDate.localeCompare(b.startDate))
+        : [];
+      const schedContainer = document.getElementById("dossierScheduleList");
+      if (history.length === 0) {
+        schedContainer.innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0;">Nenhuma alteração por data registrada. Usando a carga inicial acima para todos os dias.</p>`;
+      } else {
+        schedContainer.innerHTML = history.map((h) => `
+          <div class="schedule-history-item">
+            <div>
+              <strong>A partir de ${formatDateBR(h.startDate)}</strong><br>
+              <span style="color:var(--muted);">Seg–Sex: ${h.loadWeek} &nbsp;|&nbsp; Sábado: ${h.loadSat}</span>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="removeScheduleRule('${h.startDate}')">Remover</button>
+          </div>
+        `).join("");
+      }
 
       const obsList = (emp.observations || []).slice().reverse();
       document.getElementById("obsCountBadge").textContent = `${obsList.length} registro(s)`;
@@ -2343,6 +2393,45 @@
         }).join("");
       }
     }
+
+    window.addScheduleRule = async function() {
+      if (!currentDossierEmpId) return;
+      const emp = employees.find(e => e.id === currentDossierEmpId);
+      if (!emp) return;
+
+      const startDate = document.getElementById("newSchedDate").value;
+      const weekEl = document.getElementById("newSchedWeek");
+      const satEl = document.getElementById("newSchedSat");
+      normalizeClockOnBlur(weekEl);
+      normalizeClockOnBlur(satEl);
+      const loadWeek = weekEl.value || "08:00";
+      const loadSat = satEl.value || "00:00";
+
+      if (!startDate) {
+        showToast("Selecione a data de início.");
+        return;
+      }
+
+      const currentHistory = Array.isArray(emp.scheduleHistory) ? [...emp.scheduleHistory] : [];
+      const filtered = currentHistory.filter(r => r.startDate !== startDate);
+      filtered.push({ startDate, loadWeek, loadSat });
+      filtered.sort((a, b) => a.startDate.localeCompare(b.startDate));
+
+      await setDoc(doc(db, "employees", emp.id), { scheduleHistory: filtered }, { merge: true });
+      weekEl.value = "";
+      satEl.value = "";
+      showToast(`Carga a partir de ${formatDateBR(startDate)} salva!`);
+    };
+
+    window.removeScheduleRule = async function(startDate) {
+      if (!currentDossierEmpId) return;
+      const emp = employees.find(e => e.id === currentDossierEmpId);
+      if (!emp) return;
+
+      const filtered = (emp.scheduleHistory || []).filter(r => r.startDate !== startDate);
+      await setDoc(doc(db, "employees", emp.id), { scheduleHistory: filtered }, { merge: true });
+      showToast("Vigência removida.");
+    };
 
     window.editCurrentDossierEmp = function() {
       const emp = employees.find(e => e.id === currentDossierEmpId);
@@ -2419,24 +2508,28 @@
       showToast("Feriado removido.");
     };
 
-    function buildSingleEmployeeReportHTML(emp, monthStr, addPageBreak = false, collectCsvRows = false) {
-      const [year, month] = monthStr.split("-").map(Number);
+    // Gera uma folha de relatório para um intervalo de dias [startDay..endDay]
+    function buildEmployeeSheetHTML(emp, year, month, startDay, endDay, titleSuffix, addPageBreak = false, collectCsvRows = false) {
       const weekNames = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
       const monthName = new Date(year, month - 1, 1).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
-      const summary = computeMonthSummary(emp, monthStr);
 
+      const refDateStr = `${year}-${String(month).padStart(2, "0")}-${String(startDay).padStart(2, "0")}`;
+      const activeSched = getEffectiveScheduleForDate(emp, refDateStr);
+
+      let totalWorked = 0;
+      let totalExpected = 0;
       let totalFaltas = 0;
-      if (collectCsvRows) lastGeneratedReportRows = [];
-
       let rowsHtml = "";
-      for (const item of summary.days) {
-        const { day: d, dateStr, rec, info } = item;
-        if (summary.hasSplit && d === 14) {
-          rowsHtml += `<tr class="period-divider"><td colspan="5">▸ A partir de 14/12 — Nova Carga 5x2</td></tr>`;
-        }
 
+      for (let d = startDay; d <= endDay; d++) {
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
         const dt = new Date(year, month - 1, d);
         const wName = weekNames[dt.getDay()];
+        const rec = records[`${emp.id}_${dateStr}`];
+        const info = calculateDayMetrics(emp, dateStr, rec);
+
+        totalWorked += info.workedMins;
+        totalExpected += info.expectedMins;
         if (info.type === "falta") totalFaltas++;
 
         const e1 = rec?.entrada || "-";
@@ -2475,22 +2568,16 @@
         ? (emp.observations || []).map(o => `<li><strong>${o.createdAtBR}:</strong> ${o.text}</li>`).join("")
         : `<li>Nenhuma observação registrada na ficha.</li>`;
 
-      const splitReportHtml = summary.hasSplit ? `
-        <div style="font-size:11px;margin-bottom:6px;line-height:1.4;">
-          <div><strong>01 a 13/12 (Carga Antiga):</strong> Trab. ${minutesToTime(summary.p1.worked)} | Prev. ${minutesToTime(summary.p1.expected)} | Saldo: <strong>${minutesToTime(summary.p1.balance, true)}</strong></div>
-          <div><strong>14 a 31/12 (Nova 5x2):</strong> Trab. ${minutesToTime(summary.p2.worked)} | Prev. ${minutesToTime(summary.p2.expected)} | Saldo: <strong>${minutesToTime(summary.p2.balance, true)}</strong></div>
-        </div>
-      ` : "";
+      const netBalance = totalWorked - totalExpected;
 
       return `
         <div class="single-report-page ${addPageBreak ? "page-break" : ""}">
           <div class="rep-header" style="border-bottom:2px solid #1c1c1e;padding-bottom:10px;margin-bottom:12px;">
-            <h2 style="margin:0 0 4px;font-size:18px;text-transform:uppercase;">Espelho de Ponto Mensal — ${monthName}</h2>
+            <h2 style="margin:0 0 4px;font-size:18px;text-transform:uppercase;">Espelho de Ponto — ${monthName}${titleSuffix ? ` (${titleSuffix})` : ""}</h2>
             <div class="rep-meta" style="font-size:13px;line-height:1.5;">
               <strong>Funcionária:</strong> ${emp.name} &nbsp;|&nbsp; <strong>Função:</strong> ${emp.role || "-"}<br>
-              <strong>Admissão:</strong> ${emp.admission ? formatDateBR(emp.admission) : "Funcionária antiga"} &nbsp;|&nbsp; <strong>Último Exame Periódico:</strong> ${formatDateBR(emp.lastExam)}<br>
-              <strong>Carga Antiga (até 13/12):</strong> Seg–Sex (${emp.loadWeek || "08:00"}) | Sáb (${emp.loadSat || "00:00"}) &nbsp;|&nbsp;
-              <strong>Nova 5x2 (desde 14/12):</strong> Seg–Sex (${emp.loadWeek5x2 || emp.loadWeek || "08:00"}) | Sáb (${emp.loadSat5x2 || emp.loadSat || "00:00"})
+              <strong>Período desta folha:</strong> ${String(startDay).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year} a ${String(endDay).padStart(2, "0")}/${String(month).padStart(2, "0")}/${year}<br>
+              <strong>Carga deste período:</strong> Seg–Sex (${activeSched.loadWeek}) | Sáb (${activeSched.loadSat})
             </div>
           </div>
 
@@ -2508,11 +2595,10 @@
           </table>
 
           <div class="rep-summary" style="background:#f2f2f7;padding:10px;border-radius:8px;font-size:13px;margin-bottom:14px;">
-            ${splitReportHtml}
-            <strong>Total do Mês:</strong>
-            Trabalhado: <strong>${minutesToTime(summary.totalWorked)}</strong> &nbsp;|&nbsp;
-            Previsto: <strong>${minutesToTime(summary.totalExpected)}</strong> &nbsp;|&nbsp;
-            Saldo Final: <strong>${minutesToTime(summary.netBalance, true)}</strong> &nbsp;|&nbsp;
+            <strong>Resumo desta folha (${String(startDay).padStart(2, "0")} a ${String(endDay).padStart(2, "0")}/${String(month).padStart(2, "0")}):</strong>
+            Trabalhado: <strong>${minutesToTime(totalWorked)}</strong> &nbsp;|&nbsp;
+            Previsto: <strong>${minutesToTime(totalExpected)}</strong> &nbsp;|&nbsp;
+            Saldo: <strong>${minutesToTime(netBalance, true)}</strong> &nbsp;|&nbsp;
             Faltas: <strong>${totalFaltas}</strong>
           </div>
 
@@ -2529,12 +2615,30 @@
       `;
     }
 
+    // Em dezembro/2026 gera 2 folhas separadas (01–13 e 14–31). Nos demais meses, gera 1 folha normal.
+    function buildSingleEmployeeReportHTML(emp, monthStr, addFinalPageBreak = false, collectCsvRows = false) {
+      const [year, month] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      if (collectCsvRows) lastGeneratedReportRows = [];
+
+      if (year === 2026 && month === 12) {
+        const folha1 = buildEmployeeSheetHTML(emp, year, month, 1, 13, "Folha 1: 01 a 13/12 — Escala Antiga", true, collectCsvRows);
+        const folha2 = buildEmployeeSheetHTML(emp, year, month, 14, daysInMonth, "Folha 2: 14 a 31/12 — Escala Nova", addFinalPageBreak, collectCsvRows);
+        return folha1 + folha2;
+      }
+
+      return buildEmployeeSheetHTML(emp, year, month, 1, daysInMonth, "", addFinalPageBreak, collectCsvRows);
+    }
+
     window.abrirRelatorioMensal = function() {
       const emp = employees.find(e => e.id === selectedGestorEmpId);
       const monthStr = document.getElementById("filterMonth").value;
       if (!emp || !monthStr) return;
 
-      document.getElementById("reportModalHeading").textContent = `Relatório Mensal — ${emp.name}`;
+      const isDec = monthStr === "2026-12";
+      document.getElementById("reportModalHeading").textContent = isDec
+        ? `Relatório Dez/2026 (2 folhas) — ${emp.name}`
+        : `Relatório Mensal — ${emp.name}`;
       document.getElementById("btnExportCsv").classList.remove("hidden");
       document.getElementById("reportPrintableArea").innerHTML = buildSingleEmployeeReportHTML(emp, monthStr, false, true);
       document.getElementById("modalMonthlyReport").classList.add("open");
@@ -2555,7 +2659,10 @@
         return;
       }
 
-      document.getElementById("reportModalHeading").textContent = `Relatórios de Todos (${employees.length} — 1 por pág.)`;
+      const isDec = monthStr === "2026-12";
+      document.getElementById("reportModalHeading").textContent = isDec
+        ? `Relatórios Dez/2026 (${employees.length} funcionárias × 2 folhas)`
+        : `Relatórios de Todos (${employees.length} — 1 por pág.)`;
       document.getElementById("btnExportCsv").classList.add("hidden");
 
       const allHtml = employees.map((emp, idx) => {
